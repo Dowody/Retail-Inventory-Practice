@@ -1,15 +1,16 @@
 package com.retail;
 
-import com.retail.db.SqliteCategoryRepository;
 import com.retail.db.Database;
+import com.retail.db.SqliteCategoryRepository;
+import com.retail.exception.RepositoryException;
 import com.retail.model.Category;
 import com.retail.repository.CategoryRepository;
 
-import java.sql.SQLException;
 import java.util.List;
 
+
 public class Main {
-    public static void main(String[] args) throws SQLException {
+    public static void main(String[] args) {
 
         Database.init();
 
@@ -23,7 +24,7 @@ public class Main {
             }
 
             System.out.println("Worked");
-        } catch (SQLException e) {
+        } catch (RepositoryException e) {
             System.out.println(e.getMessage());
         }
     }

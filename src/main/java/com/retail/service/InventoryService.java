@@ -1,10 +1,9 @@
 package com.retail.service;
 
+import com.retail.exception.ProductNotFoundException;
 import com.retail.model.Product;
 import com.retail.repository.CategoryRepository;
 import com.retail.repository.ProductRepository;
-
-import java.sql.SQLException;
 
 public class InventoryService {
     private final ProductRepository productRepository;
@@ -15,17 +14,17 @@ public class InventoryService {
         this.categoryRepository = categoryRepository;
     }
 
-    public void restock(String sku, int amount) throws SQLException {
+    public void restock(String sku, int amount) {
         Product product = productRepository.findBySku(sku)
-                .orElseThrow(() -> new IllegalArgumentException("Product not found: " + sku));
+                .orElseThrow(() -> new ProductNotFoundException(sku));
 
         product.addStock(amount);
         productRepository.updateQuantity(product);
     }
 
-    public void sell(String sku, int amount) throws SQLException {
+    public void sell(String sku, int amount) {
         Product product = productRepository.findBySku(sku)
-                .orElseThrow(() -> new IllegalArgumentException("Product not found: " + sku));
+                .orElseThrow(() -> new ProductNotFoundException(sku));
 
         product.removeStock(amount);
         productRepository.updateQuantity(product);

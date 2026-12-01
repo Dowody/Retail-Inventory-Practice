@@ -1,5 +1,7 @@
 package com.retail.model;
 
+import com.retail.exception.InsufficientStockException;
+
 public class Product {
 
     private int id;
@@ -66,7 +68,7 @@ public class Product {
             throw new IllegalArgumentException("Amount must be 1 or more");
         }
         if (amount > quantity) {
-            throw new IllegalArgumentException("There are only " + quantity + " items available");
+            throw new InsufficientStockException(quantity, amount);
         }
 
         quantity -= amount;

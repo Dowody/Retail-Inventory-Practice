@@ -1,4 +1,5 @@
 package com.retail.db;
+import com.retail.exception.RepositoryException;
 import com.retail.model.Category;
 import com.retail.repository.CategoryRepository;
 
@@ -13,7 +14,7 @@ import java.util.List;
 public class SqliteCategoryRepository implements CategoryRepository {
 
     @Override
-    public void add(Category category) throws SQLException {
+    public void add(Category category){
         String sql = "INSERT INTO categories (name) VALUES (?)";
 
         try (Connection c = Database.getConnection();
@@ -29,11 +30,13 @@ public class SqliteCategoryRepository implements CategoryRepository {
                     category.setId(keys.getInt(1));
                 }
             }
+        } catch (SQLException e) {
+            throw new RepositoryException("Failed to add category '" + category.getName() + "'", e);
         }
     }
 
     @Override
-    public List<Category> findAll() throws SQLException {
+    public List<Category> findAll() {
 
         List<Category> list = new ArrayList<>();
         String sql = "SELECT id, name FROM categories ORDER BY name";
@@ -50,6 +53,8 @@ public class SqliteCategoryRepository implements CategoryRepository {
 
                 list.add(category);
             }
+        } catch (SQLException e) {
+            throw new RepositoryException("Failed to load categories", e);
         }
 
         return list;

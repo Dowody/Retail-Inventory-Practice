@@ -1,5 +1,7 @@
 package com.retail.db;
 
+import com.retail.exception.DuplicateSkuException;
+import com.retail.exception.RepositoryException;
 import com.retail.model.Product;
 import com.retail.repository.ProductRepository;
 
@@ -15,7 +17,7 @@ import java.util.Optional;
 public class SqliteProductRepository implements ProductRepository {
 
     @Override
-    public void add(Product product) throws SQLException {
+    public void add(Product product) {
         String sql = "INSERT INTO products (sku, name, quantity, min_quantity, price, category_id) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection c = Database.getConnection();
              PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -35,11 +37,16 @@ public class SqliteProductRepository implements ProductRepository {
                     product.setId(keys.getInt(1));
                 }
             }
+        } catch (SQLException e) {
+            if (e.getMessage() != null && e.getMessage().contains("UNIQUE constraint failed: products.sku")) {
+                throw new DuplicateSkuException(product.getSku());
+            }
+            throw new RepositoryException("Failed to add product '" + product.getName() + "'", e);
         }
-        }
+    }
 
     @Override
-        public List<Product> findAll() throws SQLException {
+        public List<Product> findAll() {
         String sql = "SELECT id, sku, name, quantity, min_quantity, price, category_id FROM products ORDER BY sku";
         List<Product> products = new ArrayList<>();
 
@@ -58,13 +65,15 @@ public class SqliteProductRepository implements ProductRepository {
                 );
                 products.add(product);
             }
+        } catch (SQLException e) {
+            throw new RepositoryException("Failed to load products", e);
         }
 
         return products;
     }
 
     @Override
-    public Optional<Product> findBySku (String sku) throws SQLException {
+    public Optional<Product> findBySku (String sku) {
         String sql = "SELECT id, sku, name, quantity, min_quantity, price, category_id FROM products WHERE sku = ?";
 
         try (Connection c = Database.getConnection();
@@ -89,12 +98,14 @@ public class SqliteProductRepository implements ProductRepository {
             }
 
 
+        } catch (SQLException e) {
+            throw new RepositoryException("Failed to find the product by SKU '" + sku + "'", e);
         }
         return Optional.empty();
     }
 
     @Override
-    public void updateQuantity(Product product) throws SQLException {
+    public void updateQuantity(Product product) {
         String sql = "UPDATE products SET quantity = ? WHERE id = ?";
         try (Connection c = Database.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -104,6 +115,8 @@ public class SqliteProductRepository implements ProductRepository {
 
             ps.executeUpdate();
 
+        } catch (SQLException e) {
+            throw new RepositoryException("Failed to update quantity for product id " + product.getId(), e);
         }
     }
 }

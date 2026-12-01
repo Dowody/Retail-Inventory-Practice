@@ -1,8 +1,8 @@
 package com.retail.service;
 
-import com.retail.db.CategoryRepository;
-import com.retail.db.ProductRepository;
 import com.retail.model.Product;
+import com.retail.repository.CategoryRepository;
+import com.retail.repository.ProductRepository;
 
 import java.sql.SQLException;
 

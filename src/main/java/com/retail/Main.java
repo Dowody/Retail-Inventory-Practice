@@ -1,8 +1,10 @@
 package com.retail;
 
-import com.retail.db.CategoryRepository;
+import com.retail.db.SqliteCategoryRepository;
 import com.retail.db.Database;
 import com.retail.model.Category;
+import com.retail.repository.CategoryRepository;
+
 import java.sql.SQLException;
 import java.util.List;
 
@@ -11,7 +13,7 @@ public class Main {
 
         Database.init();
 
-        CategoryRepository categoryRepository = new CategoryRepository();
+        CategoryRepository categoryRepository = new SqliteCategoryRepository();
 
         try {
             List<Category> categories = categoryRepository.findAll();

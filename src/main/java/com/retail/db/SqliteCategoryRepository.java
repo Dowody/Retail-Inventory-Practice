@@ -1,5 +1,6 @@
 package com.retail.db;
 import com.retail.model.Category;
+import com.retail.repository.CategoryRepository;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -9,8 +10,9 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CategoryRepository {
+public class SqliteCategoryRepository implements CategoryRepository {
 
+    @Override
     public void add(Category category) throws SQLException {
         String sql = "INSERT INTO categories (name) VALUES (?)";
 
@@ -30,6 +32,7 @@ public class CategoryRepository {
         }
     }
 
+    @Override
     public List<Category> findAll() throws SQLException {
 
         List<Category> list = new ArrayList<>();

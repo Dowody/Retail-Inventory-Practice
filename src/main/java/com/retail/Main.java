@@ -2,11 +2,12 @@ package com.retail;
 
 import com.retail.db.Database;
 import com.retail.db.SqliteCategoryRepository;
+import com.retail.db.SqliteProductRepository;
+import com.retail.exception.ProductNotFoundException;
 import com.retail.exception.RepositoryException;
-import com.retail.model.Category;
 import com.retail.repository.CategoryRepository;
-
-import java.util.List;
+import com.retail.repository.ProductRepository;
+import com.retail.service.InventoryService;
 
 
 public class Main {
@@ -14,17 +15,19 @@ public class Main {
 
         Database.init();
 
+        ProductRepository productRepository = new SqliteProductRepository();
         CategoryRepository categoryRepository = new SqliteCategoryRepository();
 
+        InventoryService inventoryService = new InventoryService(productRepository, categoryRepository);
+
+
         try {
-            List<Category> categories = categoryRepository.findAll();
 
-            for (Category cat: categories) {
-                System.out.println("ID: " + cat.getId() + " | Name: " + cat.getName());
-            }
-
-            System.out.println("Worked");
-        } catch (RepositoryException e) {
+            System.out.println("worked");
+        } catch (ProductNotFoundException e) {
+            System.out.println("Error occured: " + e.getMessage());
+        }
+        catch (RepositoryException e) {
             System.out.println(e.getMessage());
         }
     }

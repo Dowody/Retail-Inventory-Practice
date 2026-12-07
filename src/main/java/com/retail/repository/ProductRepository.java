@@ -7,9 +7,10 @@ import java.util.Optional;
 
 public interface ProductRepository {
 
-    public void add(Product product);
-    public List<Product> findAll();
-    public Optional<Product> findBySku (String sku);
-    public void updateQuantity(Product product);
+    void add(Product product);
+    List<Product> findAll();
+    Optional<Product> findBySku (String sku);
+    void update(Product product);
+    void remove(String sku);
 
 }

@@ -5,11 +5,7 @@ import com.retail.exception.RepositoryException;
 import com.retail.model.Product;
 import com.retail.repository.ProductRepository;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -105,18 +101,41 @@ public class SqliteProductRepository implements ProductRepository {
     }
 
     @Override
-    public void updateQuantity(Product product) {
-        String sql = "UPDATE products SET quantity = ? WHERE id = ?";
+    public void update(Product product) {
+        String sql = """
+                UPDATE products SET name = ?, quantity =\s
+                  ?, min_quantity = ?, price = ?,         \s
+                  category_id = ? WHERE id = ? \s""";
         try (Connection c = Database.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
 
-            ps.setInt(1, product.getQuantity());
-            ps.setInt(2, product.getId());
+            ps.setString(1, product.getName());
+            ps.setInt(2, product.getQuantity());
+            ps.setInt(3, product.getMinQuantity());
+            ps.setDouble(4, product.getPrice());
+            ps.setInt(5, product.getCategoryId());
+            ps.setInt(6, product.getId());
 
             ps.executeUpdate();
 
         } catch (SQLException e) {
             throw new RepositoryException("Failed to update quantity for product id " + product.getId(), e);
+        }
+    }
+
+    @Override
+    public void remove(String sku) {
+        String sql = "DELETE FROM products WHERE sku = ?";
+
+        try (Connection c = Database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+
+            ps.setString(1, sku);
+            ps.executeUpdate();
+
+
+        } catch (SQLException e) {
+            throw new RepositoryException("Failed to remove the product with SKU '" + sku + "'", e);
         }
     }
 }

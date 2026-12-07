@@ -63,6 +63,7 @@ public class Product {
 
         quantity += amount;
     }
+
     public void removeStock(int amount) {
         if (amount <= 0) {
             throw new IllegalArgumentException("Amount must be 1 or more");
@@ -73,8 +74,6 @@ public class Product {
 
         quantity -= amount;
     }
-
-
 
 
     // GETTERS
@@ -112,6 +111,22 @@ public class Product {
                 + " | min " + minQuantity + " | price " + price;
     }
 
-    public void setId (int id) {this.id = id;}
+    public void setId(int id) {
+        this.id = id;
+    }
 
+    public void setMinQuantity(int minQuantity) {
+        if (minQuantity < 0) {
+            throw new IllegalArgumentException("Minimum must be 0 or more");
+        }
+        this.minQuantity = minQuantity;
+    }
+
+    public void setPrice(double price) {
+        if (price < 0) {
+            throw new IllegalArgumentException("Price must be 0 or more");
+        }
+        this.price = price;
+
+    }
 }
